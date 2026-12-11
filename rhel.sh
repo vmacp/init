@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
+sudo true
+
 RC=0
 
 function log {
@@ -11,8 +13,6 @@ function log {
     color['error']='\033[1;31m'
     echo -e "${color[$level]}${level^^} - $*\033[0m"
 }
-
-log info 'Install common packages'
 
 common_packages=(
     zsh
@@ -59,9 +59,8 @@ nvim_dependencies=(
 
 packages=("${common_packages[@]}" "${pyenv_dependencies[@]}" "${nvim_dependencies[@]}")
 
-sudo true
 
-
+log info 'Install common packages'
 for package in "${packages[@]}"; do
     log info "Install $package"
 
@@ -106,6 +105,12 @@ mkdir -p ~/.local/bin
 echo -e '#!/bin/bash\nset -euo pipefail\nsudo dnf upgrade -y' > ~/.local/bin/up
 chmod 755 ~/.local/bin/up
 echo Done
+
+
+if ! grep -qE '^PS1=' ~/.bashrc; then
+    log info 'Set bash PS1'
+    echo "PS1='\[\033[1;31m\][\u@\h \w]\\\$\${?#0}\[\033[0m\] '" >> ~/.bashrc
+fi
 
 
 if [[ "$RC" -eq 0 ]]; then
