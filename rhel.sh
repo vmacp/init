@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
+sudo true
+
 RC=0
 
 function log {
@@ -11,8 +13,6 @@ function log {
     color['error']='\033[1;31m'
     echo -e "${color[$level]}${level^^} - $*\033[0m"
 }
-
-log info 'Install common packages'
 
 common_packages=(
     zsh
@@ -59,9 +59,8 @@ nvim_dependencies=(
 
 packages=("${common_packages[@]}" "${pyenv_dependencies[@]}" "${nvim_dependencies[@]}")
 
-sudo true
 
-
+log info 'Install common packages'
 for package in "${packages[@]}"; do
     log info "Install $package"
 
