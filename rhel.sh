@@ -61,6 +61,7 @@ packages=("${common_packages[@]}" "${pyenv_dependencies[@]}" "${nvim_dependencie
 
 sudo true
 
+
 for package in "${packages[@]}"; do
     log info "Install $package"
 
@@ -77,16 +78,35 @@ for package in "${packages[@]}"; do
     fi
 done
 
+
+log info "Install google-cloud-sdk-gke-gcloud-auth-plugin"
+if sudo dnf install -y google-cloud-sdk-gke-gcloud-auth-plugin; then
+    echo Done
+else
+    RC=1
+    log error 'Error during google-cloud-sdk-gke-gcloud-auth-plugin installation'
+fi
+
 if [[ -f /etc/motd_iris_default ]]; then
     log info 'Remove motd file'
     sudo mv /etc/motd_iris_default ~
 fi
+
 
 log info 'Prepare ssh'
 mkdir -p ~/.ssh
 chmod 700 ~/.ssh
 touch ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
+echo Done
+
+
+log info 'Upgrade script'
+mkdir -p ~/.local/bin
+echo -e '#!/bin/bash\nset -euo pipefail\nsudo dnf upgrade -y' > ~/.local/bin/up
+chmod 755 ~/.local/bin/up
+echo Done
+
 
 if [[ "$RC" -eq 0 ]]; then
     log info 'All set!'
